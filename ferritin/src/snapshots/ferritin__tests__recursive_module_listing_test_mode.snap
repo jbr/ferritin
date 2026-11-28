@@ -1163,7 +1163,7 @@ Returns a reference to the underlying allocator.</p>
 <type-name>link_resolution_tests::Tree::append</type-name> </p>
 <truncated level="single-line"><p>
 Moves all elements from <inline-code>other</inline-code> into <inline-code>self</inline-code>, leaving <inline-code>other</inline-code> empty.</p>
-If a key from <inline-code>other</inline-code> is already<inline-code>self</inline-code>, the respective value from <inline-code>self</inline-code> will be<inline-code>other</inline-code>. Similar to <inline-code>insert</inline-code>, though, the key which matters for<inline-code>==</inline-code> without being <elided chars="739"/></truncated>
+The allocators of <inline-code>self</inline-code> and <inline-code>other</inline-code> may be swapped or so either may end <elided chars="862"/></truncated>
 </item>
   <item><p>
 <type-name>link_resolution_tests::Tree::bulk_build_from_sorted_iter</type-name> </p>

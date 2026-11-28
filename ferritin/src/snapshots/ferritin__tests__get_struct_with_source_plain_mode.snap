@@ -49,7 +49,7 @@ Trait Implementations
 
 TestTrait<T = String>
 
-std: Clone, Debug, Forget, Freeze, From<Self>, Move, RefUnwindSafe, Send, Sync, Unpin, UnsafeUnpin, UnwindSafe
+std: Clone, Debug, Forget, From<Self>, Move, RefUnwindSafe
 
   ◦ impl Any where Self: 'static + ?Sized
 
@@ -59,7 +59,17 @@ std: Clone, Debug, Forget, Freeze, From<Self>, Move, RefUnwindSafe, Send, Sync, 
 
   ◦ impl CloneToUninit where Self: Clone
 
+  ◦ impl Freeze
+where
+    pattern: Freeze,
+    PhantomData<u8>: Freeze,
+
+
   ◦ impl<U: From<Self>> Into<U>
+
+  ◦ impl Send where RawVecInner: Send
+
+  ◦ impl Sync where RawVecInner: Sync
 
   ◦ impl ToOwned where Self: Clone
         type Owned = Self
@@ -69,6 +79,16 @@ std: Clone, Debug, Forget, Freeze, From<Self>, Move, RefUnwindSafe, Send, Sync, 
 
   ◦ impl<U: TryFrom<Self>> TryInto<U>
         type Error = <U as TryFrom<Self>>::Error
+
+  ◦ impl Unpin where pattern: Unpin
+
+  ◦ impl UnsafeUnpin
+where
+    pattern: UnsafeUnpin,
+    PhantomData<u8>: UnsafeUnpin,
+
+
+  ◦ impl UnwindSafe where RawVecInner: UnwindSafe
 
 Source: /TEST_CRATE_ROOT/src/lib.rs
 

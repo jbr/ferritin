@@ -46,11 +46,11 @@ std: Forget, From<Self>, Move
 
   ◦ impl BorrowMut<Self> where Self: ?Sized
 
-  ◦ impl<T: Freeze + Freeze, U: Freeze> Freeze
+  ◦ impl<T: Freeze, U: Freeze> Freeze
 
   ◦ impl<U: From<Self>> Into<U>
 
-  ◦ impl<T: RefUnwindSafe + RefUnwindSafe, U: RefUnwindSafe> RefUnwindSafe
+  ◦ impl<T: RefUnwindSafe, U: RefUnwindSafe> RefUnwindSafe
 
   ◦ impl<T, U: Send> Send
 
@@ -64,6 +64,6 @@ std: Forget, From<Self>, Move
 
   ◦ impl<T: Unpin, U: Unpin> Unpin
 
-  ◦ impl<T: UnsafeUnpin + UnsafeUnpin, U: UnsafeUnpin> UnsafeUnpin
+  ◦ impl<T: UnsafeUnpin, U: UnsafeUnpin> UnsafeUnpin
 
-  ◦ impl<T: UnwindSafe + UnwindSafe, U: UnwindSafe> UnwindSafe
+  ◦ impl<T: UnwindSafe, U: UnwindSafe> UnwindSafe
