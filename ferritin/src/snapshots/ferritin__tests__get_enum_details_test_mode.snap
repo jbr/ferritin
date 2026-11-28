@@ -44,7 +44,7 @@ Variant C with struct data (<inline-code>name</inline-code> and <inline-code>val
 </item>
 </list>
 </section><section><section-title>Trait Implementations</section-title><p>
-std: <type-name>Forget</type-name><punctuation>,</punctuation> <type-name>Freeze</type-name><punctuation>,</punctuation> <type-name>From</type-name><punctuation><</punctuation><generic>Self</generic><punctuation>></punctuation><punctuation>,</punctuation> <type-name>Move</type-name><punctuation>,</punctuation> <type-name>RefUnwindSafe</type-name><punctuation>,</punctuation> <type-name>Send</type-name><punctuation>,</punctuation> <type-name>Sync</type-name><punctuation>,</punctuation> <type-name>Unpin</type-name><punctuation>,</punctuation> <type-name>UnsafeUnpin</type-name><punctuation>,</punctuation> <type-name>UnwindSafe</type-name></p>
+std: <type-name>Forget</type-name><punctuation>,</punctuation> <type-name>From</type-name><punctuation><</punctuation><generic>Self</generic><punctuation>></punctuation><punctuation>,</punctuation> <type-name>Move</type-name><punctuation>,</punctuation> <type-name>RefUnwindSafe</type-name></p>
 <list>
   <item><generated-code>
 <keyword>impl</keyword> <type-name>Any</type-name> <keyword>where</keyword> <generic>Self</generic><punctuation>:</punctuation> <lifetime>'static</lifetime> + <operator>?</operator><type-name>Sized</type-name></generated-code>
@@ -56,7 +56,20 @@ std: <type-name>Forget</type-name><punctuation>,</punctuation> <type-name>Freeze
 <keyword>impl</keyword> <type-name>BorrowMut</type-name><punctuation><</punctuation><generic>Self</generic><punctuation>></punctuation> <keyword>where</keyword> <generic>Self</generic><punctuation>:</punctuation> <operator>?</operator><type-name>Sized</type-name></generated-code>
 </item>
   <item><generated-code>
+<keyword>impl</keyword> <type-name>Freeze</type-name>
+<keyword>where</keyword>
+    pattern<punctuation>:</punctuation> <type-name>Freeze</type-name><punctuation>,</punctuation>
+    <type-name>PhantomData</type-name><punctuation><</punctuation><type-name>u8</type-name><punctuation>></punctuation><punctuation>:</punctuation> <type-name>Freeze</type-name><punctuation>,</punctuation>
+</generated-code>
+</item>
+  <item><generated-code>
 <keyword>impl</keyword><punctuation><</punctuation><generic>U</generic><punctuation>:</punctuation> <type-name>From</type-name><punctuation><</punctuation><generic>Self</generic><punctuation>></punctuation><punctuation>></punctuation> <type-name>Into</type-name><punctuation><</punctuation><generic>U</generic><punctuation>></punctuation></generated-code>
+</item>
+  <item><generated-code>
+<keyword>impl</keyword> <type-name>Send</type-name> <keyword>where</keyword> <type-name>RawVecInner</type-name><punctuation>:</punctuation> <type-name>Send</type-name></generated-code>
+</item>
+  <item><generated-code>
+<keyword>impl</keyword> <type-name>Sync</type-name> <keyword>where</keyword> <type-name>RawVecInner</type-name><punctuation>:</punctuation> <type-name>Sync</type-name></generated-code>
 </item>
   <item><generated-code>
 <keyword>impl</keyword><punctuation><</punctuation><generic>U</generic><punctuation>:</punctuation> <type-name>Into</type-name><punctuation><</punctuation><generic>Self</generic><punctuation>></punctuation><punctuation>></punctuation> <type-name>TryFrom</type-name><punctuation><</punctuation><generic>U</generic><punctuation>></punctuation></generated-code>
@@ -67,6 +80,19 @@ std: <type-name>Forget</type-name><punctuation>,</punctuation> <type-name>Freeze
 <keyword>impl</keyword><punctuation><</punctuation><generic>U</generic><punctuation>:</punctuation> <type-name>TryFrom</type-name><punctuation><</punctuation><generic>Self</generic><punctuation>></punctuation><punctuation>></punctuation> <type-name>TryInto</type-name><punctuation><</punctuation><generic>U</generic><punctuation>></punctuation></generated-code>
 <generated-code>
     <keyword>type</keyword> <type-name>Error</type-name> <operator>=</operator> <punctuation><</punctuation><generic>U</generic> <keyword>as</keyword> <type-name>TryFrom</type-name><punctuation><</punctuation><generic>Self</generic><punctuation>></punctuation><punctuation>></punctuation><punctuation>::</punctuation>Error</generated-code>
+</item>
+  <item><generated-code>
+<keyword>impl</keyword> <type-name>Unpin</type-name> <keyword>where</keyword> pattern<punctuation>:</punctuation> <type-name>Unpin</type-name></generated-code>
+</item>
+  <item><generated-code>
+<keyword>impl</keyword> <type-name>UnsafeUnpin</type-name>
+<keyword>where</keyword>
+    pattern<punctuation>:</punctuation> <type-name>UnsafeUnpin</type-name><punctuation>,</punctuation>
+    <type-name>PhantomData</type-name><punctuation><</punctuation><type-name>u8</type-name><punctuation>></punctuation><punctuation>:</punctuation> <type-name>UnsafeUnpin</type-name><punctuation>,</punctuation>
+</generated-code>
+</item>
+  <item><generated-code>
+<keyword>impl</keyword> <type-name>UnwindSafe</type-name> <keyword>where</keyword> <type-name>RawVecInner</type-name><punctuation>:</punctuation> <type-name>UnwindSafe</type-name></generated-code>
 </item>
 </list>
 </section>

@@ -16,11 +16,15 @@ struct NotThreadSafe {
 
 ## Trait Implementations
 
-std: Forget, Freeze, From<Self>, Move, RefUnwindSafe, !Send, !Sync, Unpin, UnsafeUnpin, UnwindSafe
+std: Forget, From<Self>, Move, RefUnwindSafe, !Send, !Sync
 
 - impl Any where Self: 'static + ?Sized
 - impl Borrow<Self> where Self: ?Sized
 - impl BorrowMut<Self> where Self: ?Sized
+- impl Freeze where *const u8: Freeze
 - impl<U: From<Self>> Into<U>
 - impl<U: Into<Self>> TryFrom<U> — type Error = never
 - impl<U: TryFrom<Self>> TryInto<U> — type Error = <U as TryFrom<Self>>::Error
+- impl Unpin where *const u8: Unpin
+- impl UnsafeUnpin where *const u8: UnsafeUnpin
+- impl UnwindSafe where *const u8: UnwindSafe

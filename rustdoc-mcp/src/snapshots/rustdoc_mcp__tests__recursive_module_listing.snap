@@ -235,7 +235,7 @@ link_resolution_tests::RenamedTestStruct::get_field // Get the field value
 link_resolution_tests::RenamedTestStruct::increment_count // Update the count
 link_resolution_tests::RenamedTestStruct::new // Create a new TestStruct
 link_resolution_tests::Tree::allocator // Returns a reference to the underlying allocator.
-link_resolution_tests::Tree::append // Moves all elements from `other` into `self`, leaving `other` empty. [+34 more lines]
+link_resolution_tests::Tree::append // Moves all elements from `other` into `self`, leaving `other` empty. [+37 more lines]
 link_resolution_tests::Tree::bulk_build_from_sorted_iter // Makes a `BTreeMap` from a sorted iterator.
 link_resolution_tests::Tree::clear // Clears the map, removing all elements. [+11 more lines]
 link_resolution_tests::Tree::contains_key // Returns `true` if the map contains a value for the specified key. [+14 more lines]

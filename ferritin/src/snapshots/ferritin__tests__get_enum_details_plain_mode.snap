@@ -34,7 +34,7 @@ Variants:
 
 Trait Implementations
 
-std: Forget, Freeze, From<Self>, Move, RefUnwindSafe, Send, Sync, Unpin, UnsafeUnpin, UnwindSafe
+std: Forget, From<Self>, Move, RefUnwindSafe
 
   ◦ impl Any where Self: 'static + ?Sized
 
@@ -42,10 +42,30 @@ std: Forget, Freeze, From<Self>, Move, RefUnwindSafe, Send, Sync, Unpin, UnsafeU
 
   ◦ impl BorrowMut<Self> where Self: ?Sized
 
+  ◦ impl Freeze
+where
+    pattern: Freeze,
+    PhantomData<u8>: Freeze,
+
+
   ◦ impl<U: From<Self>> Into<U>
+
+  ◦ impl Send where RawVecInner: Send
+
+  ◦ impl Sync where RawVecInner: Sync
 
   ◦ impl<U: Into<Self>> TryFrom<U>
         type Error = never
 
   ◦ impl<U: TryFrom<Self>> TryInto<U>
         type Error = <U as TryFrom<Self>>::Error
+
+  ◦ impl Unpin where pattern: Unpin
+
+  ◦ impl UnsafeUnpin
+where
+    pattern: UnsafeUnpin,
+    PhantomData<u8>: UnsafeUnpin,
+
+
+  ◦ impl UnwindSafe where RawVecInner: UnwindSafe
