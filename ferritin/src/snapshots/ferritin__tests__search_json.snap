@@ -282,7 +282,7 @@ expression: "render_json_for_tests_rooted(Commands::search(\"trigger line-based 
       "path": "alloc::io::LineWriter",
       "kind": "struct",
       "url": "https://doc.rust-lang.org/nightly/alloc/io/buffered/linewriter/struct.LineWriter.html",
-      "score": 29.9,
+      "score": 30.0,
       "docs": [
         {
           "type": "truncatedBlock",

@@ -13,4 +13,4 @@ expression: "render_for_tests_rooted(Commands::search(\"trigger line-based trunc
 - alloc::io::buf_read::BufRead::read_line  (Function) - score: 32.3 — Reads all bytes until a newline (the 0xA byte) is reached, and append them to the provided String buffer. [+10 lines]
 - core::prelude::v1::ambiguous_macros_only::core_arch::arch::x86::sse::_mm_prefetch  (Function) - score: 30.5 — Fetch the cache line that contains address p using the given STRATEGY. [+8 lines]
 - std::prelude::v1::ambiguous_macros_only::arch::x86::sse::_mm_prefetch  (Function) - score: 30.5 — Fetch the cache line that contains address p using the given STRATEGY. [+8 lines]
-- alloc::io::LineWriter  (Struct) - score: 29.9 — Wraps a writer and buffers output to it, flushing whenever a newline (0x0a, '\n') is detected. [+6 lines]
+- alloc::io::LineWriter  (Struct) - score: 30.0 — Wraps a writer and buffers output to it, flushing whenever a newline (0x0a, '\n') is detected. [+6 lines]

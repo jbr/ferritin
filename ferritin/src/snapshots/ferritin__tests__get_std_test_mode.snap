@@ -411,7 +411,7 @@ Rust types their as traits. <elided chars="127"/></truncated>
 <type-name>mem</type-name> </p>
 <truncated level="single-line"><p>
 Basic functions for dealing with memory, values, and types.</p>
-The contents of this <elided chars="727"/></truncated>
+The contents of this <elided chars="780"/></truncated>
 </item>
   <item><p>
 <type-name>net</type-name> </p>
