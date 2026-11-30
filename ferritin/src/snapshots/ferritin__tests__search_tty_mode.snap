@@ -37,6 +37,6 @@ Search results for 'trigger line-based truncation'
     (Function) - score: 30.5
     Fetch the cache line that contains address p using the given STRATEGY. [...]
 
-  ◦ [alloc::io::LineWriter](https://doc.rust-lang.org/nightly/alloc/io/buffered/linewriter/struct.LineWriter.html)  (Struct) - score: 29.9
+  ◦ [alloc::io::LineWriter](https://doc.rust-lang.org/nightly/alloc/io/buffered/linewriter/struct.LineWriter.html)  (Struct) - score: 30.0
     Wraps a writer and buffers output to it, flushing whenever a newline (0x0a, '\n'
     ) is detected. [...]

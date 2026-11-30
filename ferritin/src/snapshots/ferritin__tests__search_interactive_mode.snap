@@ -79,7 +79,7 @@ expression: "render_interactive_for_tests_rooted(Commands::search(\"trigger line
 "     │ The STRATEGY must be one of:                                             "
 "     ╰─[...]                                                                    "
 "                                                                                "
-"     ◦ alloc::io::LineWriter  (Struct) - score: 29.9                            "
+"     ◦ alloc::io::LineWriter  (Struct) - score: 30.0                            "
 "     │ Wraps a writer and buffers output to it, flushing whenever a newline (   "
 "     │ 0x0a, '\n') is detected.                                                 "
 "     │                                                                          "

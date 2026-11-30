@@ -59,7 +59,7 @@ Fetch the cache line that contains address <inline-code>p</inline-code> using th
 The <inline-code>STRATEGY</inline-code> must be <elided chars="1362"/></truncated>
 </item>
   <item><p>
-alloc::io::LineWriter  (Struct) - score: 29.9</p>
+alloc::io::LineWriter  (Struct) - score: 30.0</p>
 <truncated level="single-line">Wraps a writer and buffers output to it, flushing whenever a newline (<inline-code>0x0a</inline-code>, <inline-code>'\n'</inline-code>) is detected. <elided chars="1914"/></truncated>
 </item>
 </list>
