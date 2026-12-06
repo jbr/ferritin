@@ -4080,15 +4080,7 @@ expression: "render_json_for_tests_rooted(Commands::get(\"std\"), & get_fixture_
                 "type": "paragraph",
                 "spans": [
                   {
-                    "text": "Single-threaded reference-counting pointers. 'Rc' stands for 'Reference",
-                    "style": "Plain"
-                  },
-                  {
-                    "text": " ",
-                    "style": "Plain"
-                  },
-                  {
-                    "text": "Counted'.",
+                    "text": "Single-threaded reference-counting pointers. 'Rc' stands for 'Reference Counted'.",
                     "style": "Plain"
                   }
                 ]
