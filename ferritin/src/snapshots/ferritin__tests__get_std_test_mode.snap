@@ -411,7 +411,7 @@ Rust types their as traits. <elided chars="127"/></truncated>
 <type-name>mem</type-name> </p>
 <truncated level="single-line"><p>
 Basic functions for dealing with memory, values, and types.</p>
-The contents of this <elided chars="727"/></truncated>
+The contents of this <elided chars="780"/></truncated>
 </item>
   <item><p>
 <type-name>net</type-name> </p>
@@ -509,7 +509,7 @@ The types within this module are meant to replace the<inline-code>Range</inline-
 </item>
   <item><p>
 <type-name>rc</type-name> </p>
-<truncated level="single-line">Single-threaded reference-counting pointers. 'Rc' stands for 'Reference Counted'. <elided chars="7806"/></truncated>
+<truncated level="single-line">Single-threaded reference-counting pointers. 'Rc' stands for 'Reference <elided chars="7805"/></truncated>
 </item>
   <item><p>
 <type-name>result</type-name> </p>
@@ -568,6 +568,12 @@ Conceptually, a be executed on a program is <elided chars="5737"/></truncated>
 <type-name>task</type-name> </p>
 <truncated level="single-line"><p>
 Types and Traits for working with asynchronous tasks.</p>
+</truncated>
+</item>
+  <item><p>
+<type-name>temporary_rescoping</type-name> </p>
+<truncated level="single-line"><p>
+Operators for modifying temporary scopes</p>
 </truncated>
 </item>
   <item><p>
@@ -954,7 +960,7 @@ The <inline-code>char</inline-code> type represents a single character. More spe
 </item>
   <item><p>
 <type-name>f32</type-name> </p>
-<truncated level="single-line">A 32-bit floating-point type (specifically, the "binary32" type defined in IEEE <elided chars="9717"/></truncated>
+<truncated level="single-line">A 32-bit floating-point type (specifically, the "binary32" type defined in IEEE <elided chars="10063"/></truncated>
 </item>
   <item><p>
 <type-name>f64</type-name> </p>
