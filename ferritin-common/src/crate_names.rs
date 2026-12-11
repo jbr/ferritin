@@ -70,7 +70,7 @@ use std::{
     },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-use trillium_client::{Client, KnownHeaderName, Status};
+use trillium_client::{Client, KnownHeaderName, Status, TcpKeepalive};
 use trillium_compression::client::Compression;
 use trillium_logger::{Target, client::ClientLogger};
 use trillium_redirect::client::FollowRedirects;
@@ -270,6 +270,7 @@ impl CrateIndex {
                 FollowRedirects::new(),
             ))
             .with_timeout(Duration::from_secs(30))
+            .with_tcp_keepalive(TcpKeepalive::default())
             .with_default_header(KnownHeaderName::UserAgent, crate::FERRITIN_USER_AGENT);
 
         Self {

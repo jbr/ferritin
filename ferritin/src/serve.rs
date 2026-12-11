@@ -52,7 +52,7 @@ use percent_encoding::percent_decode_str;
 use querystrong::QueryStrong;
 use rayon::ThreadPoolBuilder;
 use std::{env, net::IpAddr, sync::Arc};
-use trillium::{Conn, Handler, KnownHeaderName, Method, Status};
+use trillium::{Conn, Handler, KnownHeaderName, Method, Status, TcpKeepalive};
 use trillium_caching_headers::{CachingHeaders, CachingHeadersExt};
 use trillium_compression::Compression;
 use trillium_conn_id::ConnId;
@@ -204,6 +204,7 @@ pub fn serve() {
         .with_shared_state(store)
         .with_shared_state(workers)
         .with_shared_state(responses)
+        .with_tcp_keepalive(TcpKeepalive::default())
         .spawn(handler(crate_search));
 
     let swansong = server_handle.swansong();
@@ -244,7 +245,7 @@ mod acme {
     use crate::crate_search::CrateSearchService;
     use ferritin_common::Store;
     use std::{env, path::PathBuf, sync::Arc};
-    use trillium::{Conn, Handler, KnownHeaderName, Status};
+    use trillium::{Conn, Handler, KnownHeaderName, Status, TcpKeepalive};
     use trillium_acme::{AcmeConfig, rustls_acme::caches::DirCache};
     use trillium_quinn::QuicConfig;
 
@@ -331,6 +332,7 @@ mod acme {
             .with_shared_state(workers)
             .with_shared_state(responses)
             .with_nodelay()
+            .with_tcp_keepalive(TcpKeepalive::default())
             .listeners()
             .bind_tcp((&*host, 80))
             .expect("failed to bind the https-redirect listener on tcp/80")
@@ -542,12 +544,16 @@ fn frontend() -> impl Handler {
     use trillium_logger::client::{ClientLogger, client_log_format};
     use trillium_smol::ClientConfig;
     trillium_frontend::frontend!("client")
-        .with_client(Client::new(ClientConfig::default()).with_handler((
-            ClientLogger::new().with_formatter(client_log_format!(
-                "-> {version} {method} {url} {response_time} {status} {body_len_human}"
-            )),
-            Compression::new(),
-        )))
+        .with_client(
+            Client::new(ClientConfig::default())
+                .with_tcp_keepalive(TcpKeepalive::default())
+                .with_handler((
+                    ClientLogger::new().with_formatter(client_log_format!(
+                        "-> {version} {method} {url} {response_time} {status} {body_len_human}"
+                    )),
+                    Compression::new(),
+                )),
+        )
         .with_index_file("index.html")
         .with_index_predicate(|conn| spa_route::is_app_route(conn.path()))
 }
