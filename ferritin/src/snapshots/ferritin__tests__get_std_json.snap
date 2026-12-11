@@ -4080,15 +4080,7 @@ expression: "render_json_for_tests_rooted(Commands::get(\"std\"), & get_fixture_
                 "type": "paragraph",
                 "spans": [
                   {
-                    "text": "Single-threaded reference-counting pointers. 'Rc' stands for 'Reference",
-                    "style": "Plain"
-                  },
-                  {
-                    "text": " ",
-                    "style": "Plain"
-                  },
-                  {
-                    "text": "Counted'.",
+                    "text": "Single-threaded reference-counting pointers. 'Rc' stands for 'Reference Counted'.",
                     "style": "Plain"
                   }
                 ]
@@ -4394,6 +4386,28 @@ expression: "render_json_for_tests_rooted(Commands::get(\"std\"), & get_fixture_
             ],
             "level": "SingleLine",
             "truncated": true
+          }
+        ]
+      },
+      {
+        "path": "temporary_rescoping",
+        "kind": "module",
+        "url": "https://doc.rust-lang.org/nightly/core/temporary_rescoping/index.html",
+        "docs": [
+          {
+            "type": "truncatedBlock",
+            "nodes": [
+              {
+                "type": "paragraph",
+                "spans": [
+                  {
+                    "text": "Operators for modifying temporary scopes",
+                    "style": "Plain"
+                  }
+                ]
+              }
+            ],
+            "level": "SingleLine"
           }
         ]
       },

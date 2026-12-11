@@ -342,6 +342,9 @@ Modules
   ◦ task 
     Types and Traits for working with asynchronous tasks.
 
+  ◦ temporary_rescoping 
+    Operators for modifying temporary scopes
+
   ◦ thread 
     Native threads. [...]
 
