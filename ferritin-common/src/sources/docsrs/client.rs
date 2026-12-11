@@ -12,7 +12,7 @@ use std::{
     sync::Arc,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-use trillium_client::{Client, HeaderValue, KnownHeaderName, Status};
+use trillium_client::{Client, HeaderValue, KnownHeaderName, Status, TcpKeepalive};
 use trillium_client_retry::RetryHandler;
 use trillium_compression::client::Compression;
 use trillium_logger::{Target, client::ClientLogger};
@@ -178,6 +178,7 @@ impl DocsRsClient {
             // far more than a metadata lookup. 2s proved too tight for real
             // downloads on the public server's first cold fetches.
             .with_timeout(Duration::from_secs(30))
+            .with_tcp_keepalive(TcpKeepalive::default())
             .with_default_header(KnownHeaderName::UserAgent, Self::user_agent());
 
         Ok(Self {

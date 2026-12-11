@@ -61,6 +61,7 @@ fn fetch(url: &str) -> Vec<u8> {
         let client = Client::new(RustlsConfig::<ClientConfig>::default())
             .with_handler(FollowRedirects::new())
             .with_timeout(Duration::from_secs(60))
+            .with_tcp_keepalive(TcpKeepalive::default())
             .with_default_header(KnownHeaderName::UserAgent, crate::FERRITIN_USER_AGENT);
         let mut conn = client
             .get(url)
