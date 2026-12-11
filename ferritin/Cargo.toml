@@ -42,7 +42,7 @@ pkg-fmt = "zip"
 [dependencies]
 ferritin-common = { path = "../ferritin-common", version = "0.18.0" }
 
-clap = { version = "4.6.7", features = ["derive", "cargo", "env"] }
+clap = { version = "4.6.10", features = ["derive", "cargo", "env"] }
 crossbeam-channel = "0.5"
 crossterm = "0.29"
 fieldwork = "0.5"
@@ -57,34 +57,34 @@ sonic-rs.workspace = true
 syntect = { version = "5.3", default-features = false, features = ["parsing", "default-syntaxes", "html", "plist-load", "yaml-load", "dump-load", "dump-create", "regex-onig"] }
 terminal_size = "0.4"
 thiserror = "2"
-unicode-width = "0.2.2"
-webbrowser = "1.2.5"
+unicode-width = "0.2.3"
+webbrowser = "1.2.8"
 semver = "1.0.28"
 percent-encoding = "2.3"
 mimalloc = "0.1.52"
 schemars = { version = "1.2.3", optional = true }
-serde_json = { version = "1.0.154", optional = true }
+serde_json = { version = "1.0.157", optional = true }
 # `mcp`-only. `server` alone: the protocol types, the tool-authoring traits, and
 # the transport-agnostic `handle_request` — no clap, no stdio serve loop, no
 # session store, so this adds no dependency ferritin does not already have.
-mcplease = { version = "0.5", default-features = false, features = [
+mcplease = { version = "0.6", default-features = false, features = [
     "server",
 ], optional = true }
 
 # `serve`-only. The HTTP server and its crate-name typeahead; see [features].
 anyhow = { workspace = true, optional = true }
 async-channel = { version = "2.5.0", optional = true }
-async-lock = { version = "3.4.2", optional = true }
+async-lock = { version = "3.5.0", optional = true }
 # The rendered-response cache (`serve::responses`). Already in the tree via
 # trillium-ratelimit.
-moka = { version = "0.12.15", features = ["sync"], optional = true }
+moka = { version = "0.12.16", features = ["sync"], optional = true }
 querystrong = { version = "0.4.0", optional = true }
 rayon = { version = "1.12.0", optional = true }
 # og:image rendering: parses the card SVG and rasterizes it to PNG. `text` (and
 # nothing else) because the card's fonts are embedded — no system font loading,
 # no raster image decoding.
-resvg = { version = "0.49.0", optional = true, default-features = false, features = ["text"] }
-trillium = { version = "1.4.1", optional = true }
+resvg = { version = "0.51.0", optional = true, default-features = false, features = ["text"] }
+trillium = { version = "1.5.0", optional = true }
 # `webpki-roots` is required for `AcmeConfig::new` (the ACME client needs roots
 # to trust Let's Encrypt's directory endpoint).
 trillium-acme = { version = "0.9", features = ["webpki-roots"], optional = true }
@@ -96,7 +96,7 @@ trillium-logger = { version = "0.5", features = ["client"], optional = true }
 trillium-redirect = { version = "0.3", features = ["client"], optional = true }
 trillium-quinn = { version = "0.1", optional = true }
 trillium-ratelimit = { version = "0.0.2", optional = true }
-trillium-router = { version = "0.5", optional = true }
+trillium-router = { version = "0.6", optional = true }
 trillium-rustls = { version = "0.11", optional = true }
 trillium-smol = { version = "0.7", optional = true }
 trillium-head = { version = "0.3", optional = true }

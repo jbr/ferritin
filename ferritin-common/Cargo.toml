@@ -25,7 +25,7 @@ trillium-client = "0.9"
 walkdir.workspace = true
 zstd = "0.14"
 home = "0.5.12"
-async-fs = "2.2.0"
+async-fs = "2.3.0"
 semver = { version = "1.0.28", features = ["serde"] }
 # The unbounded-depth pair: rustdoc JSON deserialization (conversions) —
 # type nesting is unbounded in the wild (typenum), so the one deep JSON
@@ -33,9 +33,9 @@ semver = { version = "1.0.28", features = ["serde"] }
 # the shallow surfaces (response serialization, metadata).
 serde_json = { version = "1.0", features = ["unbounded_depth"] }
 serde_stacker = "0.1"
-sonic-rs = "0.5.10"
+sonic-rs = "0.5.12"
 rayon = "1.12.0"
-memchr = "2.8.3"
+memchr = "2.8.4"
 trillium-redirect = { version = "0.3", features = ["client"] }
 trillium-logger = { version = "0.5", features = ["client"] }
 trillium-compression = { version = "0.3", features = ["client"] }

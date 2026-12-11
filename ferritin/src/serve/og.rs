@@ -39,7 +39,7 @@ use ferritin_common::CratePath;
 use percent_encoding::percent_decode_str;
 use resvg::{
     tiny_skia::{Pixmap, Transform},
-    usvg::{Options, Tree, fontdb},
+    usvg::{Font, FontData, FontKey, FontResolver, Options, Resolvers, Tree},
 };
 use std::sync::{Arc, LazyLock};
 use trillium::{Conn, KnownHeaderName, Status};
@@ -102,17 +102,43 @@ const MARK: &str = include_str!("../../assets/og/ferritin-mark.svg");
 static REGULAR: &[u8] = include_bytes!("../../assets/og/JetBrainsMono-Regular.ttf");
 static SEMIBOLD: &[u8] = include_bytes!("../../assets/og/JetBrainsMono-SemiBold.ttf");
 
-/// The parse options every card shares: the embedded fonts, and nothing from
-/// the host system.
-static OPTIONS: LazyLock<Options<'static>> = LazyLock::new(|| {
-    let mut fonts = fontdb::Database::new();
-    fonts.load_font_data(REGULAR.to_vec());
-    fonts.load_font_data(SEMIBOLD.to_vec());
-    Options {
-        fontdb: Arc::new(fonts),
-        ..Options::default()
+/// The parse options every card shares. Fonts are not among them: those come
+/// from [`EmbeddedFonts`] via [`Resolvers`].
+static OPTIONS: LazyLock<Options> = LazyLock::new(Options::default);
+
+/// The card's only two faces, selected by weight alone.
+///
+/// Every `<text>` the card draws names JetBrains Mono, so the requested family
+/// is ignored. There is no fallback: both faces cover the same glyphs, so a
+/// character missing from one is missing from the other.
+struct EmbeddedFonts;
+
+impl EmbeddedFonts {
+    const REGULAR: FontKey = FontKey(0);
+    const SEMIBOLD: FontKey = FontKey(1);
+}
+
+impl FontResolver for EmbeddedFonts {
+    fn select_font(&self, font: &Font) -> Option<FontKey> {
+        Some(if font.weight() >= 500 {
+            Self::SEMIBOLD
+        } else {
+            Self::REGULAR
+        })
     }
-});
+
+    fn select_fallback(&self, _: char, _: &Font, _: &[FontKey]) -> Option<FontKey> {
+        None
+    }
+
+    fn load(&self, key: FontKey) -> Option<FontData> {
+        match key {
+            Self::REGULAR => Some(FontData::new(REGULAR, 0)),
+            Self::SEMIBOLD => Some(FontData::new(SEMIBOLD, 0)),
+            _ => None,
+        }
+    }
+}
 
 /// One card's text and status, owned so it can cross into the render worker.
 ///
@@ -287,9 +313,18 @@ impl Card {
         )
     }
 
+    /// Parse the card's SVG, shaping its text with the embedded fonts.
+    fn tree(&self) -> anyhow::Result<Tree> {
+        let resolvers = Resolvers {
+            font: &EmbeddedFonts,
+            ..Resolvers::default()
+        };
+        Tree::from_str(&self.svg(), &OPTIONS, &resolvers).context("parsing card svg")
+    }
+
     /// Rasterize to PNG bytes. Pure CPU; run on a pool worker.
     fn render(&self) -> anyhow::Result<Vec<u8>> {
-        let tree = Tree::from_str(&self.svg(), &OPTIONS).context("parsing card svg")?;
+        let tree = self.tree()?;
         let mut pixmap = Pixmap::new(WIDTH, HEIGHT).context("allocating pixmap")?;
         resvg::render(&tree, Transform::default(), &mut pixmap.as_mut());
         pixmap.encode_png().context("encoding png")
@@ -305,8 +340,8 @@ fn mark_polygons() -> &'static str {
 
 /// Wrap an item path at `::` boundaries into lines of at most `columns`
 /// characters, breaking so continuation lines *start* with `::`. A single
-/// segment longer than a whole line is broken mid-segment rather than
-/// overflowing.
+/// segment longer than a whole line is broken by [`break_identifier`] rather
+/// than overflowing.
 fn wrap_path(path: &str, columns: usize) -> Vec<String> {
     let mut lines: Vec<String> = vec![String::new()];
     for (index, segment) in path.split("::").enumerate() {
@@ -326,8 +361,28 @@ fn wrap_path(path: &str, columns: usize) -> Vec<String> {
 
     lines
         .iter()
-        .flat_map(|line| hard_break(line, columns))
+        .flat_map(|line| break_identifier(line, columns))
         .collect()
+}
+
+/// Break one identifier into lines of at most `columns` characters, after its
+/// `-` and `_` separators where it can (`tracing-opentelemetry-` /
+/// `instrumentation-sdk`), and with [`hard_break`] only where a separator-free
+/// stretch is itself longer than a line. An identifier that fits is returned
+/// whole.
+fn break_identifier(identifier: &str, columns: usize) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut current = String::new();
+    for token in identifier.split_inclusive(['-', '_']) {
+        for chunk in hard_break(token, columns) {
+            if !current.is_empty() && current.chars().count() + chunk.chars().count() > columns {
+                lines.push(std::mem::take(&mut current));
+            }
+            current.push_str(&chunk);
+        }
+    }
+    lines.push(current);
+    lines
 }
 
 /// Greedy word wrap into at most `max_lines` lines of `columns` characters,
@@ -376,8 +431,17 @@ fn hard_break(run: &str, columns: usize) -> Vec<String> {
 }
 
 /// Mark truncation on the last line, keeping it within `columns`.
+///
+/// When the line is full, room for the `…` is made by cutting back to its last
+/// space, so no word is left partial; a line without spaces (a path) just
+/// loses characters.
 fn ellipsize(lines: &mut [String], columns: usize) {
     if let Some(last) = lines.last_mut() {
+        if last.chars().count() >= columns
+            && let Some(space) = last.rfind(' ')
+        {
+            last.truncate(space);
+        }
         while last.chars().count() >= columns {
             last.pop();
         }
@@ -454,6 +518,18 @@ mod tests {
     }
 
     #[test]
+    fn breaks_oversized_segments_at_separators() {
+        assert_eq!(
+            wrap_path("tracing-opentelemetry-instrumentation-sdk", 29),
+            ["tracing-opentelemetry-", "instrumentation-sdk"]
+        );
+        assert_eq!(
+            wrap_path("Builder::a_rather_long_method_name_indeed", 29),
+            ["Builder", "::a_rather_long_method_name_", "indeed"]
+        );
+    }
+
+    #[test]
     fn hard_breaks_oversized_segments() {
         let lines = wrap_path(&"x".repeat(70), 29);
         assert_eq!(lines.len(), 3);
@@ -469,6 +545,18 @@ mod tests {
         assert_eq!(lines.len(), 3);
         assert!(lines.last().unwrap().ends_with('…'));
         assert!(lines.iter().all(|line| line.chars().count() <= 20));
+    }
+
+    #[test]
+    fn ellipsizes_full_lines_at_a_word_boundary() {
+        assert_eq!(wrap_words("aaa bbb ccc ddd", 7, 1), ["aaa…"]);
+        assert_eq!(ellipsize_one("abcdefg", 7), "abcdef…");
+    }
+
+    fn ellipsize_one(line: &str, columns: usize) -> String {
+        let mut lines = [line.to_string()];
+        ellipsize(&mut lines, columns);
+        lines[0].clone()
     }
 
     /// The full pipeline: layout, parse, rasterize, encode. Asserts against the
@@ -487,6 +575,19 @@ mod tests {
         assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
         assert_eq!(u32::from_be_bytes(png[16..20].try_into().unwrap()), WIDTH);
         assert_eq!(u32::from_be_bytes(png[20..24].try_into().unwrap()), HEIGHT);
+    }
+
+    /// A face that fails to resolve drops its text silently and still yields a
+    /// valid PNG, so the size check above can't catch it. The parsed tree keeps
+    /// only the faces its glyphs actually used; the card's title and
+    /// description use one weight each.
+    #[test]
+    fn shapes_text_with_both_embedded_weights() {
+        let tree = card("trillium", "Build http apps.", Some("Handler"))
+            .tree()
+            .unwrap();
+        assert!(tree.font(EmbeddedFonts::REGULAR).is_some());
+        assert!(tree.font(EmbeddedFonts::SEMIBOLD).is_some());
     }
 
     /// Text from crates.io is untrusted; the card must escape it rather than

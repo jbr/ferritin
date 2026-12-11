@@ -402,11 +402,11 @@ fn glob_reexport_cycle_terminates() {
         .collect();
 
     assert!(
-        names.contains(&"Alpha".to_string()),
+        names.iter().any(|x| x == "Alpha"),
         "own item missing: {names:?}"
     );
     assert!(
-        names.contains(&"Beta".to_string()),
+        names.iter().any(|x| x == "Beta"),
         "glob should pull sibling `Beta` into `alpha`: {names:?}"
     );
 }
