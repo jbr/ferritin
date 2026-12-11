@@ -43,7 +43,7 @@ jobs:
       # crate whose `serve` feature fails to compile, silently.
       - uses: pnpm/action-setup@v6
         with:
-          version: 12.28.0
+          package_json_file: client/package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 24
