@@ -389,7 +389,7 @@ Modules
     Replacement range types [...]
 
   ◦ [rc](https://doc.rust-lang.org/nightly/alloc/rcs/rc/index.html) 
-    Single-threaded reference-counting pointers. 'Rc' stands for 'Reference 
+    Single-threaded reference-counting pointers. 'Rc' stands for 'Reference
     Counted'. [...]
 
   ◦ [result](https://doc.rust-lang.org/nightly/core/result/index.html) 
@@ -419,6 +419,9 @@ Modules
 
   ◦ [task](https://doc.rust-lang.org/nightly/std/task/index.html) 
     Types and Traits for working with asynchronous tasks.
+
+  ◦ [temporary_rescoping](https://doc.rust-lang.org/nightly/core/temporary_rescoping/index.html) 
+    Operators for modifying temporary scopes
 
   ◦ [thread](https://doc.rust-lang.org/nightly/std/thread/index.html) 
     Native threads. [...]
