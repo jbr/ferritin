@@ -45,15 +45,18 @@ jobs:
       # macro-expansion time, so the rust build needs a node toolchain. The
       # official tarball rather than dnf: AL2023's packaged node lags vite's
       # minimum (>= 22.12).
-      - name: Install node + pnpm
+      - name: Install node
         run: |
           curl -fsSL https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-arm64.tar.xz \
             | tar -xJ -C /usr/local --strip-components=1
-          npm install -g pnpm@11.11.0
 
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: client/package.json
 
       - name: Install rust
         run: |
