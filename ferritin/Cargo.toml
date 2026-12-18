@@ -95,7 +95,7 @@ trillium-frontend = { version = "0.4", optional = true }
 trillium-logger = { version = "0.5", features = ["client"], optional = true }
 trillium-redirect = { version = "0.3", features = ["client"], optional = true }
 trillium-quinn = { version = "0.1", optional = true }
-trillium-ratelimit = { version = "0.0.2", optional = true }
+trillium-ratelimit = { version = "0.1", optional = true }
 trillium-router = { version = "0.6", optional = true }
 trillium-rustls = { version = "0.11.6", optional = true }
 trillium-smol = { version = "0.7.1", optional = true }

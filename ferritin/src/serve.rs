@@ -26,6 +26,7 @@ mod crawlers;
 mod header_census;
 #[cfg(feature = "mcp")]
 mod mcp;
+mod method_gate;
 mod og;
 mod responses;
 mod spa_route;
@@ -52,7 +53,7 @@ use percent_encoding::percent_decode_str;
 use querystrong::QueryStrong;
 use rayon::ThreadPoolBuilder;
 use std::{env, net::IpAddr, sync::Arc};
-use trillium::{Conn, Handler, KnownHeaderName, Method, Status, TcpKeepalive};
+use trillium::{Conn, Handler, KnownHeaderName, Status, TcpKeepalive};
 use trillium_caching_headers::{CachingHeaders, CachingHeadersExt};
 use trillium_compression::Compression;
 use trillium_conn_id::ConnId;
@@ -408,27 +409,6 @@ fn host_gate() -> Option<impl Handler> {
     })
 }
 
-/// Reject any method the server has no endpoint for.
-///
-/// Every route here is a `GET`, and the frontend only ever serves files, so a
-/// `POST` has nothing legitimate to reach. Without this it still gets a `200`:
-/// it misses the router, falls through to the static handler, and is answered
-/// with `index.html` — the SPA index predicate can't stop it, because `/`
-/// resolves through the *assets* handler's directory-index and halts before the
-/// fallback is consulted. That is how `POST /?%ADd+allow_url_include%3d1` (a PHP
-/// RCE probe) currently gets a success in the log.
-async fn reject_other_methods(conn: Conn) -> Conn {
-    if matches!(conn.method(), Method::Get | Method::Head | Method::Options) {
-        return conn;
-    }
-    // The MCP endpoint is the one route that legitimately takes a `POST`.
-    #[cfg(feature = "mcp")]
-    if conn.method() == Method::Post && conn.path() == "/mcp" {
-        return conn;
-    }
-    conn.with_status(Status::MethodNotAllowed).halt()
-}
-
 pub(crate) fn handler(crate_search: Arc<CrateSearchService>) -> impl Handler {
     (
         ConnId::new().without_request_header(),
@@ -446,7 +426,7 @@ pub(crate) fn handler(crate_search: Arc<CrateSearchService>) -> impl Handler {
                 conn_id = trillium_conn_id::log_formatter::conn_id
             )),
         host_gate(),
-        reject_other_methods,
+        method_gate::reject_other_methods,
         Head::new(),
         Compression::new(),
         CachingHeaders::new(),
@@ -463,8 +443,7 @@ pub(crate) fn handler(crate_search: Arc<CrateSearchService>) -> impl Handler {
 }
 
 /// The route table: the `/api` tree, the og card images, the crawler files, and
-/// — under the `mcp` feature — the MCP endpoint (`POST` for messages, `GET`
-/// answered `405`).
+/// — under the `mcp` feature — the MCP endpoint.
 fn router() -> Router {
     let router = Router::new()
         .get("/api/*", (limiter("api"), api_router()))
@@ -476,9 +455,7 @@ fn router() -> Router {
         .get("/sitemap.xml", crawlers::sitemap);
 
     #[cfg(feature = "mcp")]
-    let router = router
-        .post("/mcp", (mcp::limiter(), mcp::post))
-        .get("/mcp", mcp::get);
+    let router = mcp::routes(router);
 
     router
 }
@@ -504,8 +481,7 @@ fn api_router() -> Router {
 /// unset.
 ///
 /// One limiter per tree rather than one per endpoint, so a tree's endpoints
-/// share a single bucket per client — which is also the only way to share one,
-/// since [`RateLimiter`] is not `Clone`; distinct trees (`/api`, the og cards)
+/// share a single bucket per client; distinct trees (`/api`, the og cards)
 /// get distinct buckets under the same quota. Keyed on the client's network
 /// (IPv4 address, IPv6 /64), which is available because the server terminates
 /// TLS itself and so sees the real peer.

@@ -5087,9 +5087,9 @@ dependencies = [
 
 [[package]]
 name = "trillium-ratelimit"
-version = "0.0.2"
+version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65d8a3533eef96988cdcaf3a49c91f960f87a1ffee8c698355f896f3e73a780e"
+checksum = "fdf2f4b8d0809d56901643ddb251872cbeb2bc4534742929ca7fbb6b07832a1c"
 dependencies = [
  "base64 0.22.1",
  "fastrand",
