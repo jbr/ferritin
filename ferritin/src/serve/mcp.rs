@@ -5,9 +5,14 @@
 //! JSON-only, no SSE and no sessions. A `POST` carrying one JSON-RPC *request*
 //! gets a single `application/json` response; a *notification* gets `202
 //! Accepted` with no body; a `GET` gets `405` (this server offers no
-//! server-initiated stream). The spec permits all of this — SSE and
+//! server-initiated stream), which the [method gate](super::method_gate)
+//! answers before the request gets here. The spec permits all of this — SSE and
 //! `Mcp-Session-Id` sessions are optional, and a documentation lookup needs
 //! neither.
+//!
+//! The endpoint is also answered at the [`ALIASES`]: the wrong URLs clients are
+//! actually given. Those paths serve pages too, so there a `POST` has to
+//! [look like MCP](looks_like_mcp) to be taken for it.
 //!
 //! The protocol itself comes from [`mcplease`], taken with `default-features =
 //! false, features = ["server"]`: the message types, the tool-authoring traits,
@@ -54,8 +59,9 @@ use mcplease::{
     types::{JsonRpcMessage, JsonRpcResponse, RequestContext, ToolAnnotations},
 };
 use std::{env, net::IpAddr, sync::Arc};
-use trillium::{Conn, KnownHeaderName, Status};
+use trillium::{Conn, Headers, KnownHeaderName, Status};
 use trillium_ratelimit::{Quota, RateLimiter};
+use trillium_router::Router;
 
 mcplease::tools!(
     cli = false,
@@ -63,6 +69,75 @@ mcplease::tools!(
     (Get, get, "get"),
     (Search, search, "search")
 );
+
+/// The endpoint's path: the one clients are configured with, and the only
+/// spelling the documentation gives.
+const ENDPOINT: &str = "/mcp";
+
+/// Paths other than [`ENDPOINT`] where an MCP `POST` is answered as though it
+/// had been sent there, because clients do get pointed at them: the bare origin
+/// (a connector form filled in with just the site's address) and `/~mcp`, the
+/// page that documents the endpoint and sits one character from it.
+///
+/// A client sent to either would otherwise get a `405`, which the transport's
+/// backward-compatibility rule reads as "legacy server, try `GET` for an SSE
+/// stream" — a second failure, and no hint of where the endpoint is.
+///
+/// Both paths are pages, so a `GET` there is still the page. Only a `POST` that
+/// [`looks_like_mcp`] is diverted; any other is refused like a `POST` anywhere
+/// else, which keeps scanner traffic at the root legible as scanner traffic.
+const ALIASES: &[&str] = &["/", "/~mcp"];
+
+/// Mount the endpoint on `router`, at [`ENDPOINT`] and every one of the
+/// [`ALIASES`].
+///
+/// Each mount gets a clone of one limiter, and clones share their buckets: a
+/// client is held to one quota however it spells the endpoint.
+pub(super) fn routes(router: Router) -> Router {
+    let limiter = limiter();
+    ALIASES.iter().fold(
+        router.post(ENDPOINT, (limiter.clone(), post)),
+        |router, alias| router.post(*alias, (limiter.clone(), post)),
+    )
+}
+
+/// Whether `path` is the endpoint itself, where a `POST` needs no recognizing.
+///
+/// With or without a trailing slash: the router ignores one when matching, so
+/// the route for [`ENDPOINT`] serves both spellings.
+pub(super) fn is_endpoint(path: &str) -> bool {
+    path.strip_suffix('/').unwrap_or(path) == ENDPOINT
+}
+
+/// Whether a `POST` to `path` carrying `headers` is an MCP message sent to one
+/// of the [`ALIASES`], and so should reach the endpoint's handler.
+pub(super) fn is_aliased(path: &str, headers: &Headers) -> bool {
+    ALIASES.contains(&path) && looks_like_mcp(headers)
+}
+
+/// Whether a request's headers mark it as an MCP message, by any one of the
+/// things the Streamable HTTP transport obliges a client to send: an `Accept`
+/// that lists `text/event-stream` (every revision), or either of the
+/// `MCP-Protocol-Version` and `Mcp-Method` headers (`2025-06-18` and
+/// `2026-07-28` onward respectively).
+///
+/// Any one, rather than all, because none is reliably present alone: a legacy
+/// `initialize` carries neither MCP header, and nothing here has ever required
+/// the `Accept`, so a client that works against [`ENDPOINT`] is not thereby
+/// known to send it.
+fn looks_like_mcp(headers: &Headers) -> bool {
+    headers.has_header(mcplease::headers::MCP_PROTOCOL_VERSION)
+        || headers.has_header(mcplease::headers::MCP_METHOD)
+        || headers
+            .get_values(KnownHeaderName::Accept)
+            .is_some_and(|values| {
+                values.iter().any(|value| {
+                    value.as_str().is_some_and(|accept| {
+                        accept.to_ascii_lowercase().contains("text/event-stream")
+                    })
+                })
+            })
+}
 
 /// Default result count for the `search` tool — matches the JSON API's
 /// [`SEARCH_LIMIT`](super::SEARCH_LIMIT).
@@ -230,9 +305,9 @@ fn handle_message(
     }
 }
 
-/// `POST /mcp`: the MCP endpoint. Reads the JSON-RPC body, executes it on the
-/// big-stack pool, and returns the response.
-pub(super) async fn post(mut conn: Conn) -> Conn {
+/// The MCP endpoint, wherever [`routes`] mounted it. Reads the JSON-RPC body,
+/// executes it on the big-stack pool, and returns the response.
+async fn post(mut conn: Conn) -> Conn {
     let Some((store, workers)) = context(&conn) else {
         return conn.with_status(Status::InternalServerError).halt();
     };
@@ -291,17 +366,11 @@ pub(super) async fn post(mut conn: Conn) -> Conn {
     }
 }
 
-/// `GET /mcp`: this server offers no server-initiated SSE stream, so per the
-/// Streamable HTTP spec a `GET` is answered `405 Method Not Allowed`.
-pub(super) async fn get(conn: Conn) -> Conn {
-    conn.with_status(Status::MethodNotAllowed).halt()
-}
-
 /// The MCP endpoint's rate limiter, or `None` when `FERRITIN_MCP_RATELIMIT` is
 /// unset. Separate from the `/api` limiter so agent traffic — whose profile
 /// (few, expensive, non-browser calls) differs from a browser's — is tuned on
-/// its own quota. Keyed on the client network, like [`api_limiter`](super::api_limiter).
-pub(super) fn limiter() -> Option<RateLimiter<IpAddr>> {
+/// its own quota. Keyed on the client network, like [`limiter`](super::limiter).
+fn limiter() -> Option<RateLimiter<IpAddr>> {
     let per_minute = env::var("FERRITIN_MCP_RATELIMIT")
         .ok()
         .and_then(|value| value.parse().ok())
@@ -313,4 +382,77 @@ pub(super) fn limiter() -> Option<RateLimiter<IpAddr>> {
         )
         .with_policy_name("mcp"),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_aliased, is_endpoint, looks_like_mcp};
+    use trillium::{Headers, KnownHeaderName};
+
+    fn headers(pairs: &[(&'static str, &'static str)]) -> Headers {
+        let mut headers = Headers::new();
+        for (name, value) in pairs {
+            headers.insert(*name, *value);
+        }
+        headers
+    }
+
+    #[test]
+    fn the_endpoint_tolerates_one_trailing_slash() {
+        assert!(is_endpoint("/mcp"));
+        assert!(is_endpoint("/mcp/"));
+        assert!(!is_endpoint("/mcp//"));
+        assert!(!is_endpoint("//mcp"));
+        assert!(!is_endpoint("/mcp/extra"));
+        assert!(!is_endpoint("/~mcp"));
+        assert!(!is_endpoint("/"));
+    }
+
+    #[test]
+    fn any_one_transport_header_marks_a_request_as_mcp() {
+        assert!(looks_like_mcp(&headers(&[(
+            "accept",
+            "application/json, text/event-stream"
+        )])));
+        assert!(looks_like_mcp(&headers(&[("accept", "Text/Event-Stream")])));
+        assert!(looks_like_mcp(&headers(&[
+            ("accept", "*/*"),
+            ("mcp-protocol-version", "2026-07-28"),
+        ])));
+        assert!(looks_like_mcp(&headers(&[(
+            "mcp-method",
+            "server/discover"
+        )])));
+    }
+
+    /// A JSON body alone is not enough: plenty of probes `POST` JSON.
+    #[test]
+    fn ordinary_requests_do_not_look_like_mcp() {
+        assert!(!looks_like_mcp(&Headers::new()));
+        assert!(!looks_like_mcp(&headers(&[
+            ("accept", "application/json"),
+            ("content-type", "application/json"),
+        ])));
+        assert!(!looks_like_mcp(&headers(&[("accept", "*/*")])));
+    }
+
+    /// An `Accept` split across header lines is the same `Accept`.
+    #[test]
+    fn a_repeated_accept_header_is_read_whole() {
+        let mut headers = Headers::new();
+        headers.append(KnownHeaderName::Accept, "application/json");
+        headers.append(KnownHeaderName::Accept, "text/event-stream");
+        assert!(looks_like_mcp(&headers));
+    }
+
+    #[test]
+    fn only_the_listed_paths_are_aliases() {
+        let mcp = headers(&[("mcp-method", "tools/list")]);
+        assert!(is_aliased("/", &mcp));
+        assert!(is_aliased("/~mcp", &mcp));
+        assert!(!is_aliased("/~install", &mcp));
+        assert!(!is_aliased("/~mcp/", &mcp));
+        assert!(!is_aliased("/serde", &mcp));
+        assert!(!is_aliased("/", &Headers::new()));
+    }
 }
