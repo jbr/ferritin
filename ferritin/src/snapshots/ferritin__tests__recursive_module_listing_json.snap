@@ -2117,6 +2117,72 @@ expression: "render_json_for_tests_rooted(Commands::get(\"crate\").recursive(), 
         ]
       },
       {
+        "path": "link_resolution_tests::nested::Str::from_utf16_lossy_units",
+        "kind": "function",
+        "url": "https://doc.rust-lang.org/nightly/alloc/string/struct.String.html#method.from_utf16_lossy_units",
+        "docs": [
+          {
+            "type": "truncatedBlock",
+            "nodes": [
+              {
+                "type": "paragraph",
+                "spans": [
+                  {
+                    "text": "Decodes an iterator of UTF-16 code units into a ",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": "String",
+                    "style": "InlineCode"
+                  },
+                  {
+                    "text": ", replacing",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": " ",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": "invalid data with the replacement character ",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": "U+FFFD",
+                    "style": "InlineCode"
+                  },
+                  {
+                    "text": ".",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": " ",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": "capacity",
+                    "style": "InlineCode"
+                  },
+                  {
+                    "text": " should be the number of code units, which is used to",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": " ",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": "preallocate the output buffer.",
+                    "style": "Plain"
+                  }
+                ]
+              }
+            ],
+            "level": "SingleLine"
+          }
+        ]
+      },
+      {
         "path": "link_resolution_tests::nested::Str::from_utf16le",
         "kind": "function",
         "url": "https://doc.rust-lang.org/nightly/alloc/string/struct.String.html#method.from_utf16le",
