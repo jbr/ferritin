@@ -186,7 +186,7 @@ If you've found yourself with an asynchronous and needed to perform an operation
 <type-name>backtrace</type-name> </p>
 <truncated level="single-line"><p>
 Support for capturing a stack backtrace of an OS thread</p>
-This module contains the running OS thread from<inline-code>Backtrace</inline-code> type supports capturing a stack trace<inline-code>Backtrace::capture</inline-code> and <inline-code>Backtrace::force_capture</inline-code> functions. <elided chars="2527"/></truncated>
+This module contains the running OS thread from<inline-code>Backtrace</inline-code> type supports capturing a stack trace<inline-code>Backtrace::capture</inline-code> and <inline-code>Backtrace::force_capture</inline-code> functions. <elided chars="2526"/></truncated>
 </item>
   <item><p>
 <type-name>backtrace_rs</type-name> </p>
@@ -204,7 +204,7 @@ A module for working with borrowed data.</p>
 <type-name>boxed</type-name> </p>
 <truncated level="single-line"><p>
 The <inline-code>Box<T></inline-code> type for heap allocation.</p>
-<inline-code>Box<T></inline-code>, casually referred to as a 'box', provides heap allocation in Rust. Boxes provide drop their contents when they go out of never allocate more than <inline-code>isize::MAX</inline-code> bytes. <elided chars="6129"/></truncated>
+<inline-code>Box<T></inline-code>, casually referred to as a 'box', provides heap allocation in Rust. Boxes provide drop their contents when they go out of never allocate more than <inline-code>isize::MAX</inline-code> bytes. <elided chars="6117"/></truncated>
 </item>
   <item><p>
 <type-name>byte_str</type-name> </p>
@@ -636,7 +636,7 @@ New code should use the <elided chars="52"/></truncated>
 <type-name>vec</type-name> </p>
 <truncated level="single-line"><p>
 A contiguous growable array type with heap-allocated contents, written <inline-code>Vec<T></inline-code>.</p>
-Ve<emphasis>O</emphasis>(1<emphasis>O</emphasis>(1 <emphasis>O</emphasis>(1 <elided chars="2677"/></truncated>
+Ve<emphasis>O</emphasis>(1<emphasis>O</emphasis>(1 <emphasis>O</emphasis>(1 <elided chars="2717"/></truncated>
 </item>
   <item><p>
 <type-name>view</type-name> </p>
