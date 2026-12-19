@@ -2644,7 +2644,15 @@ expression: "render_json_for_tests_rooted(Commands::get(\"std\"), & get_fixture_
                     "style": "InlineCode"
                   },
                   {
-                    "text": " macro.",
+                    "text": "/",
+                    "style": "Plain"
+                  },
+                  {
+                    "text": "view_projection",
+                    "style": "InlineCode"
+                  },
+                  {
+                    "text": " macros.",
                     "style": "Plain"
                   }
                 ]

@@ -641,7 +641,7 @@ Ve<emphasis>O</emphasis>(1<emphasis>O</emphasis>(1 <emphasis>O</emphasis>(1 <eli
   <item><p>
 <type-name>view</type-name> </p>
 <truncated level="single-line"><p>
-Helper module for exporting the <inline-code>view_types</inline-code> macro.</p>
+Helper module for exporting the <inline-code>view_types</inline-code>/<inline-code>view_projection</inline-code> macros.</p>
 </truncated>
 </item>
 </list>
