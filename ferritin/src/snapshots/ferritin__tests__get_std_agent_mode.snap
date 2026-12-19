@@ -188,7 +188,7 @@ Non-exhaustive list of known limitations:
 - unsafe_binder — Operators used to turn types into unsafe binders and back.
 - usize — Redundant constants module for the usize primitive type. [+1 lines]
 - vec — A contiguous growable array type with heap-allocated contents, written Vec<T>. [+19 lines]
-- view — Helper module for exporting the view_types macro.
+- view — Helper module for exporting the view_types/view_projection macros.
 
 ## Macros
 

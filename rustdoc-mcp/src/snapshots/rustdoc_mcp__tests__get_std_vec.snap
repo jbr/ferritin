@@ -104,7 +104,7 @@ u8 // Redundant constants module for the [`u8` primitive type][u8]. [+2 more lin
 unsafe_binder // Operators used to turn types into unsafe binders and back.
 usize // Redundant constants module for the [`usize` primitive type][usize]. [+2 more lines]
 vec // A contiguous growable array type with heap-allocated contents, written [+96 more lines]
-view // Helper module for exporting the `view_types` macro.
+view // Helper module for exporting the `view_types`/`view_projection` macros.
 
 Macros:
 assert // Asserts that a boolean expression is `true` at runtime. [+46 more lines]

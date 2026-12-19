@@ -454,7 +454,7 @@ Modules
     A contiguous growable array type with heap-allocated contents, written Vec<T>. [...]
 
   ◦ [view](https://doc.rust-lang.org/nightly/std/view/index.html) 
-    Helper module for exporting the view_types macro.
+    Helper module for exporting the view_types/view_projection macros.
 
 Macros
 
